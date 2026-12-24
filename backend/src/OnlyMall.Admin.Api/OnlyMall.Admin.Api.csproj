@@ -1,16 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
   <ItemGroup>
     <ProjectReference Include="..\OnlyMall.Shared\OnlyMall.Shared.csproj" />
     <ProjectReference Include="..\OnlyMall.Application\OnlyMall.Application.csproj" />
     <ProjectReference Include="..\OnlyMall.Infrastructure\OnlyMall.Infrastructure.csproj" />
+    <PackageReference Include="Minio" Version="6.0.3" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
 </Project>
-

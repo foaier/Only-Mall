@@ -1,9 +1,6 @@
-var builder = WebApplication.CreateBuilder(args);
+namespace OnlyMall.Admin.Api;
+public partial class Program
+{
+    public static void Main(string[] args) => MallAdminApplication.main(args);
+}
 
-builder.Services.AddControllers();
-
-var app = builder.Build();
-
-app.MapControllers();
-
-app.Run();
