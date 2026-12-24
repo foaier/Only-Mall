@@ -19,7 +19,7 @@ public sealed class MinioController(IConfiguration configuration) : ControllerBa
 
     [HttpPost("upload")]
     [Consumes("multipart/form-data")]
-    public async Task<CommonResult<MinioUploadDto>> upload([FromForm(Name = "file")] IFormFile file, CancellationToken cancellationToken)
+    public async Task<CommonResult<MinioUploadDto>> upload(IFormFile file, CancellationToken cancellationToken)
     {
         try
         {
@@ -94,3 +94,4 @@ public sealed class MinioController(IConfiguration configuration) : ControllerBa
         return new MinioClient().WithEndpoint(uri).WithCredentials(accessKey, secretKey).Build();
     }
 }
+
