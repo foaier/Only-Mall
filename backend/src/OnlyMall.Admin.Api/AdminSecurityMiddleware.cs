@@ -19,9 +19,9 @@ public sealed class AdminSecurityMiddleware(RequestDelegate next)
             }
 
             if (request.User.Identity?.IsAuthenticated != true)
-                await authenticationEntryPoint.commence(request, "未登录或token已经过期");
+                await authenticationEntryPoint.commence(request, "Full authentication is required to access this resource");
             else
-                await accessDeniedHandler.handle(request, "权限不足");
+                await accessDeniedHandler.handle(request, "Access Denied");
         });
     }
 }

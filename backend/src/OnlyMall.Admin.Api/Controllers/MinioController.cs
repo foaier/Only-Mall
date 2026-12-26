@@ -74,7 +74,7 @@ public sealed class MinioController(IConfiguration configuration) : ControllerBa
         };
 
     [HttpPost("delete")]
-    public async Task<CommonResult<object>> delete([FromQuery] string objectName, CancellationToken cancellationToken)
+    public async Task<CommonResult<object>> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] string objectName, CancellationToken cancellationToken)
     {
         try
         {
