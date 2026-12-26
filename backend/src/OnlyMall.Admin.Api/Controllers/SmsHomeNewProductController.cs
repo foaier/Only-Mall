@@ -12,22 +12,22 @@ public sealed class SmsHomeNewProductController(SmsHomeNewProductService homeNew
 {
     [HttpPost("create")]
     [OperationSummary("添加首页新品")]
-    public CommonResult<int> create([FromBody] List<SmsHomeNewProduct> homeNewProductList)
+    public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] List<SmsHomeNewProduct> homeNewProductList)
         => result(homeNewProductService.create(homeNewProductList));
 
     [HttpPost("update/sort/{id:long}")]
     [OperationSummary("修改首页新品排序")]
-    public CommonResult<int> updateSort([FromRoute] long id, [FromQuery] int sort)
+    public CommonResult<int?> updateSort([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int sort)
         => result(homeNewProductService.updateSort(id, sort));
 
     [HttpPost("delete")]
     [OperationSummary("批量删除首页新品")]
-    public CommonResult<int> delete([FromQuery(Name = "ids")] List<long> ids)
+    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids)
         => result(homeNewProductService.delete(ids.Select(id => (long?)id).ToList()));
 
     [HttpPost("update/recommendStatus")]
     [OperationSummary("批量修改首页新品状态")]
-    public CommonResult<int> updateRecommendStatus([FromQuery(Name = "ids")] List<long> ids, [FromQuery] int recommendStatus)
+    public CommonResult<int?> updateRecommendStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int recommendStatus)
         => result(homeNewProductService.updateRecommendStatus(ids.Select(id => (long?)id).ToList(), recommendStatus));
 
     [HttpGet("list")]
@@ -35,6 +35,6 @@ public sealed class SmsHomeNewProductController(SmsHomeNewProductService homeNew
     public CommonResult<CommonPage<SmsHomeNewProduct>> list([FromQuery] string? productName, [FromQuery] int? recommendStatus, [FromQuery] int pageSize = 5, [FromQuery] int pageNum = 1)
         => CommonResult<CommonPage<SmsHomeNewProduct>>.success(CommonPage<SmsHomeNewProduct>.restPage(homeNewProductService.list(productName, recommendStatus, pageSize, pageNum)));
 
-    private static CommonResult<int> result(int count)
-        => count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+    private static CommonResult<int?> result(int count)
+        => count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
 }
