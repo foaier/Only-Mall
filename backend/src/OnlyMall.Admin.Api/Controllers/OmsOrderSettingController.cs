@@ -16,9 +16,9 @@ public sealed class OmsOrderSettingController(OmsOrderSettingService orderSettin
 
     [HttpPost("update/{id:long}")]
     [OperationSummary("修改指定订单设置")]
-    public CommonResult<int> update([FromRoute] long id, [FromBody] OmsOrderSetting orderSetting)
+    public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] OmsOrderSetting orderSetting)
     {
         var count = orderSettingService.update(id, orderSetting);
-        return count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+        return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 }

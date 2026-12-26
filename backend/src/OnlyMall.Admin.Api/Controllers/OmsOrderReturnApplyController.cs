@@ -18,7 +18,7 @@ public sealed class OmsOrderReturnApplyController(OmsOrderReturnApplyService ret
 
     [HttpPost("delete")]
     [OperationSummary("批量删除退货申请")]
-    public CommonResult<int> delete([FromQuery(Name = "ids")] List<long> ids)
+    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids)
         => result(returnApplyService.delete(ids.Select(id => (long?)id).ToList()));
 
     [HttpGet("{id:long}")]
@@ -28,9 +28,9 @@ public sealed class OmsOrderReturnApplyController(OmsOrderReturnApplyService ret
 
     [HttpPost("update/status/{id:long}")]
     [OperationSummary("修改退货申请状态")]
-    public CommonResult<int> updateStatus([FromRoute] long id, [FromBody] OmsUpdateStatusParam statusParam)
+    public CommonResult<int?> updateStatus([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] OmsUpdateStatusParam statusParam)
         => result(returnApplyService.updateStatus(id, statusParam));
 
-    private static CommonResult<int> result(int count)
-        => count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+    private static CommonResult<int?> result(int count)
+        => count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
 }
