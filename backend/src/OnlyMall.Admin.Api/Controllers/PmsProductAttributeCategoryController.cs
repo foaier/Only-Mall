@@ -13,26 +13,26 @@ public sealed class PmsProductAttributeCategoryController(PmsProductAttributeCat
 {
     [HttpPost("create")]
     [OperationSummary("添加商品属性分类")]
-    public CommonResult<int> create([FromQuery] string name)
+    public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] string name)
     {
         var count = productAttributeCategoryService.create(name);
-        return count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+        return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
     [HttpPost("update/{id:long}")]
     [OperationSummary("修改商品属性分类")]
-    public CommonResult<int> update([FromRoute] long id, [FromQuery] string name)
+    public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] string name)
     {
         var count = productAttributeCategoryService.update(id, name);
-        return count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+        return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
     [HttpGet("delete/{id:long}")]
     [OperationSummary("删除单个商品属性分类")]
-    public CommonResult<int> delete([FromRoute] long id)
+    public CommonResult<int?> delete([FromRoute] long id)
     {
         var count = productAttributeCategoryService.delete(id);
-        return count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+        return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
     [HttpGet("{id:long}")]
