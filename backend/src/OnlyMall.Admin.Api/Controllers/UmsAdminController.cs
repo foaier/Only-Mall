@@ -14,14 +14,14 @@ public sealed class UmsAdminController(UmsAdminService adminService, UmsRoleServ
     private string tokenHeader => configuration["jwt:tokenHeader"] ?? "Authorization";
 
     [HttpPost("register")]
-    public CommonResult<UmsAdmin> register([FromBody] UmsAdminParam umsAdminParam)
+    public CommonResult<UmsAdmin> register([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UmsAdminParam umsAdminParam)
     {
         var admin = adminService.register(umsAdminParam);
         return admin is null ? CommonResult<UmsAdmin>.failed() : CommonResult<UmsAdmin>.success(admin);
     }
 
     [HttpPost("login")]
-    public CommonResult<Dictionary<string, string>> login([FromBody] UmsAdminLoginParam umsAdminLoginParam)
+    public CommonResult<Dictionary<string, string>> login([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UmsAdminLoginParam umsAdminLoginParam)
     {
         var token = adminService.login(umsAdminLoginParam.username!, umsAdminLoginParam.password!);
         return token is null
@@ -71,28 +71,28 @@ public sealed class UmsAdminController(UmsAdminService adminService, UmsRoleServ
     public CommonResult<UmsAdmin> getItem(long id) => CommonResult<UmsAdmin>.success(adminService.getItem(id));
 
     [HttpPost("update/{id:long}")]
-    public CommonResult<int> update(long id, [FromBody] UmsAdmin admin)
+    public CommonResult<int?> update(long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UmsAdmin admin)
         => result(adminService.update(id, admin));
 
     [HttpPost("updatePassword")]
-    public CommonResult<int> updatePassword([FromBody] UpdateAdminPasswordParam updatePasswordParam)
+    public CommonResult<int?> updatePassword([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UpdateAdminPasswordParam updatePasswordParam)
     {
         var status = adminService.updatePassword(updatePasswordParam);
-        return status > 0 ? CommonResult<int>.success(status)
+        return status > 0 ? CommonResult<int?>.success(status)
             : status switch
             {
-                -1 => CommonResult<int>.failed("提交参数不合法"),
-                -2 => CommonResult<int>.failed("找不到该用户"),
-                -3 => CommonResult<int>.failed("旧密码错误"),
-                _ => CommonResult<int>.failed()
+                -1 => CommonResult<int?>.failed("提交参数不合法"),
+                -2 => CommonResult<int?>.failed("找不到该用户"),
+                -3 => CommonResult<int?>.failed("旧密码错误"),
+                _ => CommonResult<int?>.failed()
             };
     }
 
     [HttpPost("delete/{id:long}")]
-    public CommonResult<int> delete(long id) => result(adminService.delete(id));
+    public CommonResult<int?> delete(long id) => result(adminService.delete(id));
 
     [HttpPost("updateStatus/{id:long}")]
-    public CommonResult<int> updateStatus(long id, [FromQuery] int status)
+    public CommonResult<int?> updateStatus(long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int status)
     {
         var admin = new UmsAdmin();
         admin.setStatus(status);
@@ -100,16 +100,16 @@ public sealed class UmsAdminController(UmsAdminService adminService, UmsRoleServ
     }
 
     [HttpPost("role/update")]
-    public CommonResult<int> updateRole([FromQuery] long adminId, [FromQuery] List<long> roleIds)
+    public CommonResult<int?> updateRole([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] long adminId, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] List<long> roleIds)
     {
         var count = adminService.updateRole(adminId, roleIds);
-        return count >= 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+        return count >= 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
     [HttpGet("role/{adminId:long}")]
     public CommonResult<List<UmsRole>> getRoleList(long adminId)
         => CommonResult<List<UmsRole>>.success(adminService.getRoleList(adminId));
 
-    private static CommonResult<int> result(int count)
-        => count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+    private static CommonResult<int?> result(int count)
+        => count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
 }

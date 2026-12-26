@@ -12,6 +12,6 @@ public sealed class UmsMemberLevelController(UmsMemberLevelService memberLevelSe
 {
     [HttpGet("list")]
     [OperationSummary("查询所有会员等级")]
-    public CommonResult<List<UmsMemberLevel>> list([FromQuery] int defaultStatus)
+    public CommonResult<List<UmsMemberLevel>> list([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int defaultStatus)
         => CommonResult<List<UmsMemberLevel>>.success(memberLevelService.list(defaultStatus));
 }
