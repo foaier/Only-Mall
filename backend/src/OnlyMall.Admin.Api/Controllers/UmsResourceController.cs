@@ -11,7 +11,7 @@ namespace OnlyMall.Admin.Api.Controllers;
 public sealed class UmsResourceController(UmsResourceService resourceService, DynamicSecurityMetadataSource dynamicSecurityMetadataSource) : ControllerBase
 {
     [HttpPost("create")]
-    public CommonResult<int> create([FromBody] UmsResource umsResource)
+    public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UmsResource umsResource)
     {
         var count = resourceService.create(umsResource);
         dynamicSecurityMetadataSource.clearDataSource();
@@ -19,7 +19,7 @@ public sealed class UmsResourceController(UmsResourceService resourceService, Dy
     }
 
     [HttpPost("update/{id:long}")]
-    public CommonResult<int> update(long id, [FromBody] UmsResource umsResource)
+    public CommonResult<int?> update(long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UmsResource umsResource)
     {
         var count = resourceService.update(id, umsResource);
         dynamicSecurityMetadataSource.clearDataSource();
@@ -30,7 +30,7 @@ public sealed class UmsResourceController(UmsResourceService resourceService, Dy
     public CommonResult<UmsResource> getItem(long id) => CommonResult<UmsResource>.success(resourceService.getItem(id));
 
     [HttpPost("delete/{id:long}")]
-    public CommonResult<int> delete(long id)
+    public CommonResult<int?> delete(long id)
     {
         var count = resourceService.delete(id);
         dynamicSecurityMetadataSource.clearDataSource();
@@ -45,5 +45,5 @@ public sealed class UmsResourceController(UmsResourceService resourceService, Dy
     [HttpGet("listAll")]
     public CommonResult<List<UmsResource>> listAll() => CommonResult<List<UmsResource>>.success(resourceService.listAll());
 
-    private static CommonResult<int> result(int count) => count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+    private static CommonResult<int?> result(int count) => count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
 }

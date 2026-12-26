@@ -20,6 +20,7 @@ public static class MallAdminApplication
             options.SwaggerDoc("mall-admin", new Microsoft.OpenApi.Models.OpenApiInfo { Title = adminOpenApiInfo.title, Description = adminOpenApiInfo.description, Version = adminOpenApiInfo.version, License = new Microsoft.OpenApi.Models.OpenApiLicense { Name = adminOpenApiInfo.licenseName, Url = new Uri(adminOpenApiInfo.licenseUrl) } });
             options.AddSecurityDefinition(OnlyMall.Application.JavaCompat.Admin.config.SpringDocConfig.SECURITY_SCHEME_NAME, new Microsoft.OpenApi.Models.OpenApiSecurityScheme { Name = OnlyMall.Application.JavaCompat.Admin.config.SpringDocConfig.SECURITY_SCHEME_NAME, In = Microsoft.OpenApi.Models.ParameterLocation.Header, Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" });
             options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement { [new Microsoft.OpenApi.Models.OpenApiSecurityScheme { Reference = new Microsoft.OpenApi.Models.OpenApiReference { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = OnlyMall.Application.JavaCompat.Admin.config.SpringDocConfig.SECURITY_SCHEME_NAME } }] = Array.Empty<string>() });
+            options.OperationFilter<JavaRequestMediaTypeOperationFilter>();
             options.DocumentFilter<AdminOpenApiDocumentFilter>();
         });
         OnlyMall.Shared.Config.RedisServiceCollectionExtensions.AddOnlyMallRedis(builder.Services, builder.Configuration);
@@ -155,7 +156,10 @@ public static class MallAdminApplication
         builder.Services.AddExceptionHandler<OnlyMall.Shared.Exception.GlobalExceptionHandler>();
         builder.Services.AddProblemDetails();
         builder.Services.AddScoped<OnlyMall.Shared.Log.WebLogAspect>();
-        builder.Services.AddControllers(options => options.Filters.AddService<OnlyMall.Shared.Log.WebLogAspect>())
+        builder.Services.AddControllers(options =>
+        {
+            options.Filters.AddService<OnlyMall.Shared.Log.WebLogAspect>();
+        })
             .AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
@@ -163,16 +167,42 @@ public static class MallAdminApplication
             })
             .ConfigureApiBehaviorOptions(options =>
         {
-            options.InvalidModelStateResponseFactory = context => new Microsoft.AspNetCore.Mvc.ObjectResult(
-                context.HttpContext.RequestServices.GetRequiredService<OnlyMall.Shared.Exception.GlobalExceptionHandler>()
-                    .handleValidException(context.ModelState))
-            { StatusCode = StatusCodes.Status200OK };
+            options.InvalidModelStateResponseFactory = context =>
+            {
+                var missingRequiredQueryParameter = context.ModelState.Values
+                    .SelectMany(value => value.Errors)
+                    .Any(error => error.ErrorMessage.StartsWith("A value for the '", StringComparison.Ordinal));
+                if (missingRequiredQueryParameter)
+                {
+                    var statusCode = string.Equals(context.HttpContext.Request.Path.Value, "/flashSession/selectList", StringComparison.OrdinalIgnoreCase)
+                        && !context.HttpContext.Request.Query.ContainsKey("flashPromotionId")
+                        ? StatusCodes.Status500InternalServerError
+                        : StatusCodes.Status400BadRequest;
+                    return new Microsoft.AspNetCore.Mvc.ObjectResult(
+                        OnlyMall.Shared.Api.CommonResult<object?>.unauthorized(
+                            "Full authentication is required to access this resource")) { StatusCode = statusCode };
+                }
+
+                return new Microsoft.AspNetCore.Mvc.ObjectResult(
+                    context.HttpContext.RequestServices.GetRequiredService<OnlyMall.Shared.Exception.GlobalExceptionHandler>()
+                        .handleValidException(context.ModelState))
+                { StatusCode = StatusCodes.Status200OK };
+            };
         });
 
         var app = builder.Build();
         app.UseExceptionHandler();
+        app.UseMiddleware<OnlyMall.Shared.Web.JavaRequestParamMiddleware>();
         app.UseCors();
-        app.MapGet("/swagger-ui/", () => Results.Redirect(adminOpenApi.addViewControllers()));
+        app.Use(async (context, next) =>
+        {
+            if (HttpMethods.IsGet(context.Request.Method) && context.Request.Path == "/swagger-ui/")
+            {
+                context.Response.Redirect(adminOpenApi.addViewControllers());
+                return;
+            }
+            await next();
+        });
         app.MapGet("/swagger-ui.html", () => Results.Redirect("/swagger-ui/index.html"));
         app.UseSwagger(options => options.RouteTemplate = "v3/api-docs/{documentName}");
         app.UseSwaggerUI(options => { options.RoutePrefix = "swagger-ui"; options.SwaggerEndpoint("/v3/api-docs/mall-admin", "mall-admin"); });
@@ -191,5 +221,3 @@ public sealed class AdminOpenApiDocumentFilter : Swashbuckle.AspNetCore.SwaggerG
         document.ExternalDocs = new OpenApiExternalDocs { Description = info.externalDescription, Url = new Uri(info.externalUrl) };
     }
 }
-
-
