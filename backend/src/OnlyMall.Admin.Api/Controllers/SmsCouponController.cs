@@ -10,7 +10,7 @@ namespace OnlyMall.Admin.Api.Controllers;
 public sealed class SmsCouponController(SmsCouponService couponService) : ControllerBase
 {
     [HttpPost("create")]
-    public CommonResult<object?> add([FromBody] SmsCouponParam couponParam)
+    public CommonResult<object?> add([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsCouponParam couponParam)
     {
         var count = couponService.create(couponParam);
         return count > 0 ? CommonResult<object?>.success(count) : CommonResult<object?>.failed();
@@ -24,7 +24,7 @@ public sealed class SmsCouponController(SmsCouponService couponService) : Contro
     }
 
     [HttpPost("update/{id:long}")]
-    public CommonResult<object?> update(long id, [FromBody] SmsCouponParam couponParam)
+    public CommonResult<object?> update(long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsCouponParam couponParam)
     {
         var count = couponService.update(id, couponParam);
         return count > 0 ? CommonResult<object?>.success(count) : CommonResult<object?>.failed();
