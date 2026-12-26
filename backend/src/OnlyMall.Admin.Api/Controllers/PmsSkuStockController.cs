@@ -17,9 +17,9 @@ public sealed class PmsSkuStockController(PmsSkuStockService skuStockService) : 
 
     [HttpPost("update/{pid:long}")]
     [OperationSummary("批量更新sku库存信息")]
-    public CommonResult<int> update([FromRoute] long pid, [FromBody] List<PmsSkuStock> skuStockList)
+    public CommonResult<int?> update([FromRoute] long pid, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] List<PmsSkuStock> skuStockList)
     {
         var count = skuStockService.update(pid, skuStockList);
-        return count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+        return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 }

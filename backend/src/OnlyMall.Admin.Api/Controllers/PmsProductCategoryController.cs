@@ -13,12 +13,12 @@ public sealed class PmsProductCategoryController(PmsProductCategoryService produ
 {
     [HttpPost("create")]
     [OperationSummary("添加商品分类")]
-    public CommonResult<int> create([FromBody] PmsProductCategoryParam productCategoryParam)
+    public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] PmsProductCategoryParam productCategoryParam)
         => result(productCategoryService.create(productCategoryParam));
 
     [HttpPost("update/{id:long}")]
     [OperationSummary("修改商品分类")]
-    public CommonResult<int> update([FromRoute] long id, [FromBody] PmsProductCategoryParam productCategoryParam)
+    public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] PmsProductCategoryParam productCategoryParam)
         => result(productCategoryService.update(id, productCategoryParam));
 
     [HttpGet("list/{parentId:long}")]
@@ -33,17 +33,17 @@ public sealed class PmsProductCategoryController(PmsProductCategoryService produ
 
     [HttpPost("delete/{id:long}")]
     [OperationSummary("删除商品分类")]
-    public CommonResult<int> delete([FromRoute] long id)
+    public CommonResult<int?> delete([FromRoute] long id)
         => result(productCategoryService.delete(id));
 
     [HttpPost("update/navStatus")]
     [OperationSummary("修改导航栏显示状态")]
-    public CommonResult<int> updateNavStatus([FromQuery(Name = "ids")] List<long> ids, [FromQuery] int navStatus)
+    public CommonResult<int?> updateNavStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int navStatus)
         => result(productCategoryService.updateNavStatus(ids.Select(id => (long?)id).ToList(), navStatus));
 
     [HttpPost("update/showStatus")]
     [OperationSummary("修改显示状态")]
-    public CommonResult<int> updateShowStatus([FromQuery(Name = "ids")] List<long> ids, [FromQuery] int showStatus)
+    public CommonResult<int?> updateShowStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int showStatus)
         => result(productCategoryService.updateShowStatus(ids.Select(id => (long?)id).ToList(), showStatus));
 
     [HttpGet("list/withChildren")]
@@ -51,6 +51,6 @@ public sealed class PmsProductCategoryController(PmsProductCategoryService produ
     public CommonResult<List<PmsProductCategoryWithChildrenItem>> listWithChildren()
         => CommonResult<List<PmsProductCategoryWithChildrenItem>>.success(productCategoryService.listWithChildren());
 
-    private static CommonResult<int> result(int count)
-        => count > 0 ? CommonResult<int>.success(count) : CommonResult<int>.failed();
+    private static CommonResult<int?> result(int count)
+        => count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
 }
