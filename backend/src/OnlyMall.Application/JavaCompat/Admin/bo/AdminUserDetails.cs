@@ -15,11 +15,11 @@ public sealed class AdminUserDetails : UserDetails
     }
 
     public IReadOnlyCollection<string> getAuthorities()
-        => resourceList.Select(resource => $"{resource.getId()}:{resource.getName()}").ToList();
+        => resourceList.Select(resource => $"{resource.getId()?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"}:{resource.getName() ?? "null"}").ToList();
     public string? getPassword() => umsAdmin.getPassword();
     public string? getUsername() => umsAdmin.getUsername();
     public bool isAccountNonExpired() => true;
     public bool isAccountNonLocked() => true;
     public bool isCredentialsNonExpired() => true;
-    public bool isEnabled() => umsAdmin.getStatus() == 1;
+    public bool isEnabled() => umsAdmin.getStatus()!.Value == 1;
 }
