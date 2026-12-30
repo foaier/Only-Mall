@@ -4,16 +4,23 @@ using OnlyMall.Application.JavaCompat.Security.security.util;
 
 namespace OnlyMall.Application.JavaCompat.Admin.config;
 
-public sealed class MallSecurityConfig(UmsAdminService adminService, UmsResourceService resourceService) : DynamicSecurityService
+public sealed class MallSecurityConfig(UmsAdminService adminService, UmsResourceService resourceService)
 {
-    public Func<string, UserDetails> userDetailsService() => adminService.loadUserByUsername;
-    public DynamicSecurityService dynamicSecurityService() => this;
+    public Func<string, UserDetails> userDetailsService() => username => adminService.loadUserByUsername(username);
+    public DynamicSecurityService dynamicSecurityService() => new ResourceProvider(resourceService);
 
-    public IDictionary<string, string> loadDataSource()
+    private sealed class ResourceProvider(UmsResourceService resourceService) : DynamicSecurityService
     {
-        var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var resource in resourceService.listAll())
-            result[resource.getUrl()!] = $"{resource.getId()}:{resource.getName()}";
-        return result;
+        public IDictionary<string, string> loadDataSource()
+        {
+            var result = new System.Collections.Concurrent.ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+            foreach (var resource in resourceService.listAll())
+            {
+                var key = resource.getUrl() ?? throw new NullReferenceException();
+                result[key] = (resource.getId()?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null")
+                    + ":" + (resource.getName() ?? "null");
+            }
+            return result;
+        }
     }
 }

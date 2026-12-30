@@ -15,7 +15,12 @@ public sealed class AdminUserDetails : UserDetails
     }
 
     public IReadOnlyCollection<string> getAuthorities()
-        => resourceList.Select(resource => $"{resource.getId()?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"}:{resource.getName() ?? "null"}").ToList();
+    {
+        var resources = resourceList is CachedResourceList cached
+            ? cached.Items.Cast<UmsResource>()
+            : resourceList;
+        return resources.Select(resource => $"{resource.getId()?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"}:{resource.getName() ?? "null"}").ToList();
+    }
     public string? getPassword() => umsAdmin.getPassword();
     public string? getUsername() => umsAdmin.getUsername();
     public bool isAccountNonExpired() => true;
