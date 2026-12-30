@@ -20,12 +20,12 @@ public sealed class UmsResourceCategoryController(UmsResourceCategoryService res
     public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UmsResourceCategory umsResourceCategory)
         => result(resourceCategoryService.create(umsResourceCategory));
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("修改后台资源分类")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] UmsResourceCategory umsResourceCategory)
         => result(resourceCategoryService.update(id, umsResourceCategory));
 
-    [HttpPost("delete/{id:long}")]
+    [HttpPost("delete/{id}")]
     [OperationSummary("根据ID删除后台资源分类")]
     public CommonResult<int?> delete([FromRoute] long id)
         => result(resourceCategoryService.delete(id));

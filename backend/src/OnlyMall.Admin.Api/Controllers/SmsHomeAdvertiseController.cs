@@ -17,20 +17,20 @@ public sealed class SmsHomeAdvertiseController(SmsHomeAdvertiseService advertise
 
     [HttpPost("delete")]
     [OperationSummary("删除广告")]
-    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids)
-        => result(advertiseService.delete(ids.Select(id => (long?)id).ToList()));
+    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long?> ids)
+        => result(advertiseService.delete(ids));
 
-    [HttpPost("update/status/{id:long}")]
+    [HttpPost("update/status/{id}")]
     [OperationSummary("修改上下线状态")]
-    public CommonResult<int?> updateStatus([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int status)
+    public CommonResult<int?> updateStatus([FromRoute] long id, [ImplicitQuery, FromQuery, OnlyMall.Shared.Web.SpringDocRequired] int? status)
         => result(advertiseService.updateStatus(id, status));
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("获取广告详情")]
     public CommonResult<SmsHomeAdvertise> getItem([FromRoute] long id)
         => CommonResult<SmsHomeAdvertise>.success(advertiseService.getItem(id));
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("修改广告")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsHomeAdvertise advertise)
         => result(advertiseService.update(id, advertise));

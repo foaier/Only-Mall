@@ -15,22 +15,22 @@ public sealed class SmsFlashPromotionController(SmsFlashPromotionService flashPr
     public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsFlashPromotion flashPromotion)
         => result(flashPromotionService.create(flashPromotion));
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("编辑活动")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsFlashPromotion flashPromotion)
         => result(flashPromotionService.update(id, flashPromotion));
 
-    [HttpPost("delete/{id:long}")]
+    [HttpPost("delete/{id}")]
     [OperationSummary("删除活动")]
     public CommonResult<int?> delete([FromRoute] long id)
         => result(flashPromotionService.delete(id));
 
-    [HttpPost("update/status/{id:long}")]
+    [HttpPost("update/status/{id}")]
     [OperationSummary("修改上下线状态")]
-    public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int status)
+    public CommonResult<int?> update([FromRoute] long id, [ImplicitQuery, FromQuery, OnlyMall.Shared.Web.SpringDocRequired] int? status)
         => result(flashPromotionService.updateStatus(id, status));
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("获取活动详情")]
     public CommonResult<SmsFlashPromotion> getItem([FromRoute] long id)
         => CommonResult<SmsFlashPromotion>.success(flashPromotionService.getItem(id));

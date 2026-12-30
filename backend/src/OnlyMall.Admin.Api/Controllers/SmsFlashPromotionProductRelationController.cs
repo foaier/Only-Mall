@@ -16,17 +16,17 @@ public sealed class SmsFlashPromotionProductRelationController(SmsFlashPromotion
     public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] List<SmsFlashPromotionProductRelation> relationList)
         => result(relationService.create(relationList));
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("修改关联信息")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsFlashPromotionProductRelation relation)
         => result(relationService.update(id, relation));
 
-    [HttpPost("delete/{id:long}")]
+    [HttpPost("delete/{id}")]
     [OperationSummary("删除关联")]
     public CommonResult<int?> delete([FromRoute] long id)
         => result(relationService.delete(id));
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("获取关联商品促销信息")]
     public CommonResult<SmsFlashPromotionProductRelation> getItem([FromRoute] long id)
         => CommonResult<SmsFlashPromotionProductRelation>.success(relationService.getItem(id));

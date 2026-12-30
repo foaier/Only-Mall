@@ -16,22 +16,22 @@ public sealed class SmsFlashPromotionSessionController(SmsFlashPromotionSessionS
     public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsFlashPromotionSession promotionSession)
         => result(flashPromotionSessionService.create(promotionSession));
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("修改场次")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] SmsFlashPromotionSession promotionSession)
         => result(flashPromotionSessionService.update(id, promotionSession));
 
-    [HttpPost("update/status/{id:long}")]
+    [HttpPost("update/status/{id}")]
     [OperationSummary("修改启用状态")]
-    public CommonResult<int?> updateStatus([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int status)
+    public CommonResult<int?> updateStatus([FromRoute] long id, [ImplicitQuery, FromQuery, OnlyMall.Shared.Web.SpringDocRequired] int? status)
         => result(flashPromotionSessionService.updateStatus(id, status));
 
-    [HttpPost("delete/{id:long}")]
+    [HttpPost("delete/{id}")]
     [OperationSummary("删除场次")]
     public CommonResult<int?> delete([FromRoute] long id)
         => result(flashPromotionSessionService.delete(id));
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("获取场次详情")]
     public CommonResult<SmsFlashPromotionSession> getItem([FromRoute] long id)
         => CommonResult<SmsFlashPromotionSession>.success(flashPromotionSessionService.getItem(id));
@@ -43,7 +43,7 @@ public sealed class SmsFlashPromotionSessionController(SmsFlashPromotionSessionS
 
     [HttpGet("selectList")]
     [OperationSummary("获取全部可选场次及其数量")]
-    public CommonResult<List<SmsFlashPromotionSessionDetail>> selectList([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] long flashPromotionId)
+    public CommonResult<List<SmsFlashPromotionSessionDetail>> selectList([ImplicitQuery, FromQuery, OnlyMall.Shared.Web.SpringDocRequired] long? flashPromotionId)
         => CommonResult<List<SmsFlashPromotionSessionDetail>>.success(flashPromotionSessionService.selectList(flashPromotionId));
 
     private static CommonResult<int?> result(int count)

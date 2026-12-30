@@ -13,20 +13,20 @@ public sealed class OmsOrderReturnApplyController(OmsOrderReturnApplyService ret
 {
     [HttpGet("list")]
     [OperationSummary("分页查询退货申请")]
-    public CommonResult<CommonPage<OmsOrderReturnApply>> list([FromQuery] OmsReturnApplyQueryParam queryParam, [FromQuery] int pageSize = 5, [FromQuery] int pageNum = 1)
+    public CommonResult<CommonPage<OmsOrderReturnApply>> list([ImplicitQuery, FromQuery] OmsReturnApplyQueryParam queryParam, [FromQuery] int pageSize = 5, [FromQuery] int pageNum = 1)
         => CommonResult<CommonPage<OmsOrderReturnApply>>.success(CommonPage<OmsOrderReturnApply>.restPage(returnApplyService.list(queryParam, pageSize, pageNum)));
 
     [HttpPost("delete")]
     [OperationSummary("批量删除退货申请")]
-    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids)
-        => result(returnApplyService.delete(ids.Select(id => (long?)id).ToList()));
+    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long?> ids)
+        => result(returnApplyService.delete(ids));
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("获取退货申请详情")]
     public CommonResult<OmsOrderReturnApplyResult> getItem([FromRoute] long id)
         => CommonResult<OmsOrderReturnApplyResult>.success(returnApplyService.getItem(id));
 
-    [HttpPost("update/status/{id:long}")]
+    [HttpPost("update/status/{id}")]
     [OperationSummary("修改退货申请状态")]
     public CommonResult<int?> updateStatus([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] OmsUpdateStatusParam statusParam)
         => result(returnApplyService.updateStatus(id, statusParam));

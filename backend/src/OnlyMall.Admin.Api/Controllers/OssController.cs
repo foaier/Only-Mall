@@ -1,3 +1,4 @@
+using OnlyMall.Shared.Log;
 using Microsoft.AspNetCore.Mvc;
 using OnlyMall.Application.JavaCompat.Admin.service;
 using OnlyMall.Application.JavaCompat.Admin.dto;
@@ -10,8 +11,11 @@ namespace OnlyMall.Admin.Api.Controllers;
 public sealed class OssController(OssService ossService) : ControllerBase
 {
     [HttpGet("policy")]
+    [OperationSummary("Oss上传签名生成")]
     public CommonResult<OssPolicyResult> policy() => CommonResult<OssPolicyResult>.success(ossService.policy());
 
     [HttpPost("callback")]
-    public CommonResult<OssCallbackResult> callback() => CommonResult<OssCallbackResult>.success(ossService.callback(Request));
+    [OperationSummary("Oss上传成功回调")]
+    public CommonResult<OssCallbackResult> callback([FromServices] HttpRequest request)
+        => CommonResult<OssCallbackResult>.success(ossService.callback(request));
 }

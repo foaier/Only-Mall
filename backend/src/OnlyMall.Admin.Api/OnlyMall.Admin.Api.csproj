@@ -3,7 +3,8 @@
     <ProjectReference Include="..\OnlyMall.Shared\OnlyMall.Shared.csproj" />
     <ProjectReference Include="..\OnlyMall.Application\OnlyMall.Application.csproj" />
     <ProjectReference Include="..\OnlyMall.Infrastructure\OnlyMall.Infrastructure.csproj" />
-    <PackageReference Include="Minio" Version="6.0.3" />
+    <PackageReference Include="Minio" Version="6.0.5" />
+    <PackageReference Include="AWSSDK.S3" Version="4.0.102.3" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
   <PropertyGroup>

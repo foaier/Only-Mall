@@ -10,12 +10,12 @@ namespace OnlyMall.Admin.Api.Controllers;
 [Route("/sku")]
 public sealed class PmsSkuStockController(PmsSkuStockService skuStockService) : ControllerBase
 {
-    [HttpGet("{pid:long}")]
+    [HttpGet("{pid}")]
     [OperationSummary("根据商品ID及sku编码模糊搜索sku库存")]
     public CommonResult<List<PmsSkuStock>> getList([FromRoute] long pid, [FromQuery] string? keyword)
         => CommonResult<List<PmsSkuStock>>.success(skuStockService.getList(pid, keyword));
 
-    [HttpPost("update/{pid:long}")]
+    [HttpPost("update/{pid}")]
     [OperationSummary("批量更新sku库存信息")]
     public CommonResult<int?> update([FromRoute] long pid, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] List<PmsSkuStock> skuStockList)
     {

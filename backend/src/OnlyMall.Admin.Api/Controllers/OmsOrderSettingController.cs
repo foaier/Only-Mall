@@ -10,11 +10,11 @@ namespace OnlyMall.Admin.Api.Controllers;
 [Route("/orderSetting")]
 public sealed class OmsOrderSettingController(OmsOrderSettingService orderSettingService) : ControllerBase
 {
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("获取指定订单设置")]
     public CommonResult<OmsOrderSetting> getItem([FromRoute] long id) => CommonResult<OmsOrderSetting>.success(orderSettingService.getItem(id));
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("修改指定订单设置")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] OmsOrderSetting orderSetting)
     {

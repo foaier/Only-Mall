@@ -24,7 +24,7 @@ public sealed class PmsBrandController(PmsBrandService brandService) : Controlle
         return count == 1 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("更新品牌")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] PmsBrandParam pmsBrandParam)
     {
@@ -32,7 +32,7 @@ public sealed class PmsBrandController(PmsBrandService brandService) : Controlle
         return count == 1 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
-    [HttpGet("delete/{id:long}")]
+    [HttpGet("delete/{id}")]
     [OperationSummary("删除品牌")]
     public CommonResult<object?> delete([FromRoute] long id)
     {
@@ -46,13 +46,13 @@ public sealed class PmsBrandController(PmsBrandService brandService) : Controlle
         [FromQuery] int pageNum = 1, [FromQuery] int pageSize = 5)
         => CommonResult<CommonPage<PmsBrand>>.success(CommonPage<PmsBrand>.restPage(brandService.listBrand(keyword, showStatus, pageNum, pageSize)));
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("根据编号查询品牌信息")]
     public CommonResult<PmsBrand> getItem([FromRoute] long id) => CommonResult<PmsBrand>.success(brandService.getBrand(id));
 
     [HttpPost("delete/batch")]
     [OperationSummary("批量删除品牌")]
-    public CommonResult<int?> deleteBatch([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] List<long> ids)
+    public CommonResult<int?> deleteBatch([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] List<long?> ids)
     {
         var count = brandService.deleteBrand(ids);
         return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
@@ -60,7 +60,7 @@ public sealed class PmsBrandController(PmsBrandService brandService) : Controlle
 
     [HttpPost("update/showStatus")]
     [OperationSummary("批量更新显示状态")]
-    public CommonResult<int?> updateShowStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] List<long> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int showStatus)
+    public CommonResult<int?> updateShowStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] List<long?> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int showStatus)
     {
         var count = brandService.updateShowStatus(ids, showStatus);
         return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
@@ -68,7 +68,7 @@ public sealed class PmsBrandController(PmsBrandService brandService) : Controlle
 
     [HttpPost("update/factoryStatus")]
     [OperationSummary("批量更新厂家制造商状态")]
-    public CommonResult<int?> updateFactoryStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] List<long> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int factoryStatus)
+    public CommonResult<int?> updateFactoryStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] List<long?> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int factoryStatus)
     {
         var count = brandService.updateFactoryStatus(ids, factoryStatus);
         return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();

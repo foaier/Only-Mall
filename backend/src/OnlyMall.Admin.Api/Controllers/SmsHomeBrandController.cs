@@ -15,20 +15,20 @@ public sealed class SmsHomeBrandController(SmsHomeBrandService homeBrandService)
     public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] List<SmsHomeBrand> homeBrandList)
         => result(homeBrandService.create(homeBrandList));
 
-    [HttpPost("update/sort/{id:long}")]
+    [HttpPost("update/sort/{id}")]
     [OperationSummary("修改推荐品牌排序")]
-    public CommonResult<int?> updateSort([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int sort)
+    public CommonResult<int?> updateSort([FromRoute] long id, [ImplicitQuery, FromQuery, OnlyMall.Shared.Web.SpringDocRequired] int? sort)
         => result(homeBrandService.updateSort(id, sort));
 
     [HttpPost("delete")]
     [OperationSummary("批量删除推荐品牌")]
-    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids)
-        => result(homeBrandService.delete(ids.Select(id => (long?)id).ToList()));
+    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long?> ids)
+        => result(homeBrandService.delete(ids));
 
     [HttpPost("update/recommendStatus")]
     [OperationSummary("批量修改推荐品牌状态")]
-    public CommonResult<int?> updateRecommendStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int recommendStatus)
-        => result(homeBrandService.updateRecommendStatus(ids.Select(id => (long?)id).ToList(), recommendStatus));
+    public CommonResult<int?> updateRecommendStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long?> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int recommendStatus)
+        => result(homeBrandService.updateRecommendStatus(ids, recommendStatus));
 
     [HttpGet("list")]
     [OperationSummary("分页查询推荐品牌")]

@@ -2,13 +2,18 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
+using OnlyMall.Application.JavaCompat.Admin.service;
+using OnlyMall.Application.JavaCompat.Security.security.util;
 namespace OnlyMall.Admin.Api;
 
-public static class MallAdminApplication
+public class MallAdminApplication
 {
     public static void main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        OnlyMall.Infrastructure.Persistence.SpringEnvironment.Apply(builder.Configuration, "mall-admin");
+        OnlyMall.Shared.Web.SpringServlet.ConfigurePort(builder, 8080);
+        OnlyMall.Shared.Log.LogstashAppender.Configure(builder.Services, builder.Configuration, "mall-admin");
         OnlyMall.Infrastructure.Persistence.PersistenceServiceCollectionExtensions.AddOnlyMallPersistence(builder.Services, builder.Configuration);
         var adminCors = new OnlyMall.Application.JavaCompat.Admin.config.GlobalCorsConfig();
         builder.Services.AddCors(options => options.AddDefaultPolicy(adminCors.corsFilter()));
@@ -17,21 +22,26 @@ public static class MallAdminApplication
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(options =>
         {
-            options.SwaggerDoc("mall-admin", new Microsoft.OpenApi.Models.OpenApiInfo { Title = adminOpenApiInfo.title, Description = adminOpenApiInfo.description, Version = adminOpenApiInfo.version, License = new Microsoft.OpenApi.Models.OpenApiLicense { Name = adminOpenApiInfo.licenseName, Url = new Uri(adminOpenApiInfo.licenseUrl) } });
+            options.SwaggerDoc("default", new Microsoft.OpenApi.Models.OpenApiInfo { Title = adminOpenApiInfo.title, Description = adminOpenApiInfo.description, Version = adminOpenApiInfo.version, License = new Microsoft.OpenApi.Models.OpenApiLicense { Name = adminOpenApiInfo.licenseName, Url = new Uri(adminOpenApiInfo.licenseUrl) } });
             options.AddSecurityDefinition(OnlyMall.Application.JavaCompat.Admin.config.SpringDocConfig.SECURITY_SCHEME_NAME, new Microsoft.OpenApi.Models.OpenApiSecurityScheme { Name = OnlyMall.Application.JavaCompat.Admin.config.SpringDocConfig.SECURITY_SCHEME_NAME, In = Microsoft.OpenApi.Models.ParameterLocation.Header, Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" });
             options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement { [new Microsoft.OpenApi.Models.OpenApiSecurityScheme { Reference = new Microsoft.OpenApi.Models.OpenApiReference { Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme, Id = OnlyMall.Application.JavaCompat.Admin.config.SpringDocConfig.SECURITY_SCHEME_NAME } }] = Array.Empty<string>() });
             options.OperationFilter<JavaRequestMediaTypeOperationFilter>();
             options.DocumentFilter<AdminOpenApiDocumentFilter>();
         });
-        OnlyMall.Shared.Config.RedisServiceCollectionExtensions.AddOnlyMallRedis(builder.Services, builder.Configuration);
-        builder.Services.AddHttpContextAccessor();
-        builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Security.security.util.JwtTokenUtil>();
+        OnlyMall.Shared.Config.RedisServiceCollectionExtensions.AddOnlyMallRedis<OnlyMall.Application.JavaCompat.Security.security.config.RedisConfig>(builder.Services, builder.Configuration);
+        OnlyMall.Shared.Web.JavaMvcBinding.AddServletArguments(builder.Services);
+        OnlyMall.Application.JavaCompat.Security.security.config.CommonSecurityConfig.AddMallSecurity(
+            builder.Services, (provider, username) => provider.GetRequiredService<OnlyMall.Application.JavaCompat.Admin.config.MallSecurityConfig>()
+                .userDetailsService()(username), dynamicPermissions: true);
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.dao.UmsAdminRoleRelationDao,
             OnlyMall.Infrastructure.JavaCompat.Admin.dao.UmsAdminRoleRelationDaoImpl>();
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.dao.UmsRoleDao,
             OnlyMall.Infrastructure.JavaCompat.Admin.dao.UmsRoleDaoImpl>();
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.service.UmsAdminCacheService,
             OnlyMall.Infrastructure.JavaCompat.Admin.service.impl.UmsAdminCacheServiceImpl>();
+        const string cacheBean = "umsAdminCacheServiceImpl";
+        builder.Services.AddKeyedScoped<UmsAdminCacheService>(cacheBean, (services, _) => services.GetRequiredService<UmsAdminCacheService>());
+        builder.Services.AddKeyedScoped<object>(cacheBean, (services, _) => services.GetRequiredService<UmsAdminCacheService>());
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.service.UmsAdminService,
             OnlyMall.Infrastructure.JavaCompat.Admin.service.impl.UmsAdminServiceImpl>();
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.service.UmsResourceService,
@@ -72,19 +82,6 @@ public static class MallAdminApplication
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.config.MallSecurityConfig>();
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Security.security.component.DynamicSecurityService>(provider =>
             provider.GetRequiredService<OnlyMall.Application.JavaCompat.Admin.config.MallSecurityConfig>().dynamicSecurityService());
-        var ignoredUrls = new OnlyMall.Application.JavaCompat.Security.security.config.IgnoreUrlsConfig();
-        ignoredUrls.setUrls(builder.Configuration.GetSection("secure:ignored:urls").Get<List<string>>() ?? []);
-        builder.Services.AddSingleton(ignoredUrls);
-        builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Security.security.component.DynamicSecurityMetadataSource>();
-        builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Security.security.component.DynamicAuthorizationManager>();
-        builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Security.security.component.RestAuthenticationEntryPoint>();
-        builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Security.security.component.RestfulAccessDeniedHandler>();
-        builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Security.security.component.JwtAuthenticationTokenFilter>(provider =>
-            new OnlyMall.Application.JavaCompat.Security.security.component.JwtAuthenticationTokenFilter(
-                provider.GetRequiredService<OnlyMall.Application.JavaCompat.Security.security.util.JwtTokenUtil>(),
-                username => Task.FromResult<OnlyMall.Application.JavaCompat.Security.security.util.UserDetails?>(
-                    provider.GetRequiredService<OnlyMall.Application.JavaCompat.Admin.config.MallSecurityConfig>().userDetailsService()(username)),
-                provider.GetRequiredService<IConfiguration>()));
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.service.OmsOrderSettingService,
             OnlyMall.Infrastructure.JavaCompat.Admin.service.impl.OmsOrderSettingServiceImpl>();
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.service.PmsProductAttributeCategoryService,
@@ -150,14 +147,19 @@ public static class MallAdminApplication
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.service.UmsResourceCategoryService,
             OnlyMall.Infrastructure.JavaCompat.Admin.service.impl.UmsResourceCategoryServiceImpl>();
         builder.Services.AddScoped<OnlyMall.Application.JavaCompat.Admin.service.PmsBrandService,
-            OnlyMall.Infrastructure.JavaCompat.Admin.service.PmsBrandServiceImpl>();
+            OnlyMall.Infrastructure.JavaCompat.Admin.service.impl.PmsBrandServiceImpl>();
 
         builder.Services.AddSingleton<OnlyMall.Shared.Exception.GlobalExceptionHandler>();
         builder.Services.AddExceptionHandler<OnlyMall.Shared.Exception.GlobalExceptionHandler>();
+        builder.Services.AddExceptionHandler<OnlyMall.Shared.Web.JavaServletError>();
         builder.Services.AddProblemDetails();
         builder.Services.AddScoped<OnlyMall.Shared.Log.WebLogAspect>();
         builder.Services.AddControllers(options =>
         {
+            OnlyMall.Shared.Web.JavaMvcBinding.Configure(options);
+            // Both Java actions bind this DTO without @Valid. Its annotations still describe the schema.
+            options.ModelMetadataDetailsProviders.Add(new Microsoft.AspNetCore.Mvc.ModelBinding.SuppressChildValidationMetadataProvider(
+                typeof(OnlyMall.Application.JavaCompat.Admin.dto.PmsProductAttributeParam)));
             options.Filters.AddService<OnlyMall.Shared.Log.WebLogAspect>();
         })
             .AddJsonOptions(options =>
@@ -167,47 +169,22 @@ public static class MallAdminApplication
             })
             .ConfigureApiBehaviorOptions(options =>
         {
-            options.InvalidModelStateResponseFactory = context =>
-            {
-                var missingRequiredQueryParameter = context.ModelState.Values
-                    .SelectMany(value => value.Errors)
-                    .Any(error => error.ErrorMessage.StartsWith("A value for the '", StringComparison.Ordinal));
-                if (missingRequiredQueryParameter)
-                {
-                    var statusCode = string.Equals(context.HttpContext.Request.Path.Value, "/flashSession/selectList", StringComparison.OrdinalIgnoreCase)
-                        && !context.HttpContext.Request.Query.ContainsKey("flashPromotionId")
-                        ? StatusCodes.Status500InternalServerError
-                        : StatusCodes.Status400BadRequest;
-                    return new Microsoft.AspNetCore.Mvc.ObjectResult(
-                        OnlyMall.Shared.Api.CommonResult<object?>.unauthorized(
-                            "Full authentication is required to access this resource")) { StatusCode = statusCode };
-                }
-
-                return new Microsoft.AspNetCore.Mvc.ObjectResult(
-                    context.HttpContext.RequestServices.GetRequiredService<OnlyMall.Shared.Exception.GlobalExceptionHandler>()
-                        .handleValidException(context.ModelState))
-                { StatusCode = StatusCodes.Status200OK };
-            };
+            options.SuppressMapClientErrors = true;
+            options.InvalidModelStateResponseFactory = OnlyMall.Shared.Web.JavaServletError.InvalidRequest;
         });
 
         var app = builder.Build();
+        new SpringUtil().setApplicationContext(app.Services);
+        OnlyMall.Shared.Web.SpringServlet.Configure(app, "mall-admin");
         app.UseExceptionHandler();
+        app.UseStatusCodePages(OnlyMall.Shared.Web.JavaServletError.WriteStatus);
+        new OnlyMall.Application.JavaCompat.Security.security.config.SecurityConfig().filterChain<AdminSecurityMiddleware>(app);
+        var views = new Dictionary<string, string>(StringComparer.Ordinal);
+        adminOpenApi.addViewControllers(views);
+        app.UseMiddleware<OnlyMall.Infrastructure.Web.SpringOperationsMiddleware>("mall-admin", views);
         app.UseMiddleware<OnlyMall.Shared.Web.JavaRequestParamMiddleware>();
-        app.UseCors();
-        app.Use(async (context, next) =>
-        {
-            if (HttpMethods.IsGet(context.Request.Method) && context.Request.Path == "/swagger-ui/")
-            {
-                context.Response.Redirect(adminOpenApi.addViewControllers());
-                return;
-            }
-            await next();
-        });
-        app.MapGet("/swagger-ui.html", () => Results.Redirect("/swagger-ui/index.html"));
-        app.UseSwagger(options => options.RouteTemplate = "v3/api-docs/{documentName}");
-        app.UseSwaggerUI(options => { options.RoutePrefix = "swagger-ui"; options.SwaggerEndpoint("/v3/api-docs/mall-admin", "mall-admin"); });
-        app.UseMiddleware<OnlyMall.Admin.Api.AdminSecurityMiddleware>();
-
+        app.UseWhen(OnlyMall.Infrastructure.Web.SpringOperationsMiddleware.IsRenderingDocument,
+            docs => docs.UseSwagger(options => options.RouteTemplate = "v3/api-docs/{documentName}"));
         app.MapControllers();
 
         app.Run();

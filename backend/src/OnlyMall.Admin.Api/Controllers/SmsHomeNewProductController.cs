@@ -15,20 +15,20 @@ public sealed class SmsHomeNewProductController(SmsHomeNewProductService homeNew
     public CommonResult<int?> create([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromBody] List<SmsHomeNewProduct> homeNewProductList)
         => result(homeNewProductService.create(homeNewProductList));
 
-    [HttpPost("update/sort/{id:long}")]
+    [HttpPost("update/sort/{id}")]
     [OperationSummary("修改首页新品排序")]
-    public CommonResult<int?> updateSort([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int sort)
+    public CommonResult<int?> updateSort([FromRoute] long id, [ImplicitQuery, FromQuery, OnlyMall.Shared.Web.SpringDocRequired] int? sort)
         => result(homeNewProductService.updateSort(id, sort));
 
     [HttpPost("delete")]
     [OperationSummary("批量删除首页新品")]
-    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids)
-        => result(homeNewProductService.delete(ids.Select(id => (long?)id).ToList()));
+    public CommonResult<int?> delete([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long?> ids)
+        => result(homeNewProductService.delete(ids));
 
     [HttpPost("update/recommendStatus")]
     [OperationSummary("批量修改首页新品状态")]
-    public CommonResult<int?> updateRecommendStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int recommendStatus)
-        => result(homeNewProductService.updateRecommendStatus(ids.Select(id => (long?)id).ToList(), recommendStatus));
+    public CommonResult<int?> updateRecommendStatus([Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery(Name = "ids")] List<long?> ids, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] int recommendStatus)
+        => result(homeNewProductService.updateRecommendStatus(ids, recommendStatus));
 
     [HttpGet("list")]
     [OperationSummary("分页查询首页新品")]

@@ -19,7 +19,7 @@ public sealed class PmsProductAttributeCategoryController(PmsProductAttributeCat
         return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
-    [HttpPost("update/{id:long}")]
+    [HttpPost("update/{id}")]
     [OperationSummary("修改商品属性分类")]
     public CommonResult<int?> update([FromRoute] long id, [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired, FromQuery] string name)
     {
@@ -27,7 +27,7 @@ public sealed class PmsProductAttributeCategoryController(PmsProductAttributeCat
         return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
-    [HttpGet("delete/{id:long}")]
+    [HttpGet("delete/{id}")]
     [OperationSummary("删除单个商品属性分类")]
     public CommonResult<int?> delete([FromRoute] long id)
     {
@@ -35,7 +35,7 @@ public sealed class PmsProductAttributeCategoryController(PmsProductAttributeCat
         return count > 0 ? CommonResult<int?>.success(count) : CommonResult<int?>.failed();
     }
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     [OperationSummary("获取单个商品属性分类信息")]
     public CommonResult<PmsProductAttributeCategory> getItem([FromRoute] long id)
         => CommonResult<PmsProductAttributeCategory>.success(productAttributeCategoryService.getItem(id));
