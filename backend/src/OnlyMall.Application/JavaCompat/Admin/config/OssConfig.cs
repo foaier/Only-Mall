@@ -1,6 +1,5 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
+using OnlyMall.Shared.Config;
 
 namespace OnlyMall.Application.JavaCompat.Admin.config;
 public sealed class OssConfig(IConfiguration configuration)
@@ -24,21 +23,7 @@ public sealed class OssConfig(IConfiguration configuration)
     private static bool ValidEndpoint(string endpoint)
     {
         var uri = endpoint.Contains("://", StringComparison.Ordinal) ? endpoint : "http://" + endpoint;
-        if (uri.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || "<>\"{}|\\^`".Contains(c)) ||
-            Regex.IsMatch(uri, "%(?![a-fA-F0-9]{2})", RegexOptions.CultureInvariant)) return false;
-        var match = Regex.Match(uri,
-            @"\A[A-Za-z][A-Za-z0-9+.-]*://(?:[^/?#@\[\]]*@)?(?<host>[A-Za-z0-9.-]+)(?::(?<port>[0-9]*))?(?:/[^?#\[\]]*)?(?:\?[^#]*)?(?:#[^#]*)?\z",
-            RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
-        if (!match.Success) return false;
-        var port = match.Groups["port"].Value;
-        if (port.Length != 0 && !int.TryParse(port, NumberStyles.None, CultureInfo.InvariantCulture, out _)) return false;
-        var host = match.Groups["host"].Value;
-        var trailingDot = host.EndsWith('.');
-        var labels = (trailingDot ? host[..^1] : host).Split('.');
-        if (labels.Any(label => label.Length == 0 || label[0] == '-' || label[^1] == '-')) return false;
-        if (labels.Length == 1 || char.IsAsciiLetter(labels[^1][0])) return true;
-        return !trailingDot && labels.Length == 4 &&
-            labels.All(label => byte.TryParse(label, NumberStyles.None, CultureInfo.InvariantCulture, out _));
+        return JavaServerUri.TryParse(uri, out var host, out _) && host[0] != '[';
     }
 }
 public sealed record OssClientSettings(string endpoint, string accessKeyId, string accessKeySecret);
